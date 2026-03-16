@@ -8,9 +8,10 @@ import React, {
 } from "react";
 
 export type ExpenseItem = {
-  id: string;
+  id: number;
   name: string;
   price: number;
+  date: string;
   createdAt: number;
 };
 
@@ -18,7 +19,7 @@ type ExpenseContextType = {
   items: ExpenseItem[];
   total: number;
   addItem: (name: string, price: number) => Promise<void>;
-  deleteItem: (id: string) => Promise<void>;
+  deleteItem: (id: number) => Promise<void>;
   isLoading: boolean;
 };
 
@@ -27,7 +28,10 @@ const DATE_KEY = "chai_price_date";
 
 function getTodayDate(): string {
   const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
 
 const ExpenseContext = createContext<ExpenseContextType | null>(null);
@@ -44,16 +48,13 @@ export function ExpenseProvider({ children }: { children: React.ReactNode }) {
     try {
       const storedDate = await AsyncStorage.getItem(DATE_KEY);
       const today = getTodayDate();
-
       if (storedDate !== today) {
         await AsyncStorage.setItem(DATE_KEY, today);
         await AsyncStorage.removeItem(STORAGE_KEY);
         setItems([]);
       } else {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          setItems(JSON.parse(raw));
-        }
+        if (raw) setItems(JSON.parse(raw));
       }
     } catch (e) {
       console.error("Failed to load data", e);
@@ -62,28 +63,31 @@ export function ExpenseProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const saveItems = async (updated: ExpenseItem[]) => {
+  const save = async (updated: ExpenseItem[]) => {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   };
 
   const addItem = useCallback(async (name: string, price: number) => {
+    const today = getTodayDate();
+    const now = Date.now();
     const newItem: ExpenseItem = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      id: now,
       name: name.trim(),
       price,
-      createdAt: Date.now(),
+      date: today,
+      createdAt: now,
     };
     setItems((prev) => {
       const updated = [...prev, newItem];
-      saveItems(updated);
+      save(updated);
       return updated;
     });
   }, []);
 
-  const deleteItem = useCallback(async (id: string) => {
+  const deleteItem = useCallback(async (id: number) => {
     setItems((prev) => {
       const updated = prev.filter((item) => item.id !== id);
-      saveItems(updated);
+      save(updated);
       return updated;
     });
   }, []);
@@ -91,9 +95,7 @@ export function ExpenseProvider({ children }: { children: React.ReactNode }) {
   const total = items.reduce((sum, item) => sum + item.price, 0);
 
   return (
-    <ExpenseContext.Provider
-      value={{ items, total, addItem, deleteItem, isLoading }}
-    >
+    <ExpenseContext.Provider value={{ items, total, addItem, deleteItem, isLoading }}>
       {children}
     </ExpenseContext.Provider>
   );

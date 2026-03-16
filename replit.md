@@ -4,6 +4,15 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
+## Chai Price Mobile App
+
+A daily expense tracker for small purchases (chai, coffee, snacks). Built with Expo React Native.
+
+- `artifacts/chai-price/` — Expo app
+- **Storage**: `expo-sqlite` (SQLite on native Android/iOS via `ExpenseContext.native.tsx`), AsyncStorage fallback on web (`ExpenseContext.tsx`)
+- **Daily reset**: Items are scoped by date; each new day starts fresh
+- **Features**: Add items with name+price, swipe-to-delete, inline delete button, running daily total, dark mode support
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces

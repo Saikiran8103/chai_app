@@ -32,7 +32,7 @@ export default function HomeScreen() {
     <ExpenseRow item={item} onDelete={deleteItem} />
   );
 
-  const keyExtractor = (item: ExpenseItem) => item.id;
+  const keyExtractor = (item: ExpenseItem) => String(item.id);
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding" keyboardVerticalOffset={0}>

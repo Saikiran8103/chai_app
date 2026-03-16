@@ -13,7 +13,7 @@ import { ExpenseItem } from "@/context/ExpenseContext";
 
 type Props = {
   item: ExpenseItem;
-  onDelete: (id: string) => void;
+  onDelete: (id: number) => void;
 };
 
 export function ExpenseRow({ item, onDelete }: Props) {
