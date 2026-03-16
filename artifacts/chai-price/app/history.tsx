@@ -25,13 +25,16 @@ function formatDateLabel(dateStr: string): { primary: string; secondary: string 
     a.getMonth() === b.getMonth() &&
     a.getDate() === b.getDate();
 
-  const weekday = date.toLocaleDateString("en-IN", { weekday: "long" });
-  const dayMonth = date.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const weekday = date.toLocaleDateString("en-IN", { weekday: "long" }).toUpperCase();
+  const dayMonth = date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).toUpperCase();
 
   if (isSameDay(date, yesterday)) {
-    return { primary: "Yesterday", secondary: dayMonth };
+    return { primary: "YESTERDAY", secondary: dayMonth };
   }
-
   return { primary: weekday, secondary: dayMonth };
 }
 
@@ -46,7 +49,7 @@ function HistoryRow({ item, onPress }: { item: DaySummary; onPress: () => void }
       style={({ pressed }) => [
         styles.row,
         {
-          backgroundColor: pressed ? theme.inputBackground : theme.surface,
+          backgroundColor: pressed ? theme.card : theme.surface,
           borderBottomColor: theme.border,
         },
       ]}
@@ -56,12 +59,12 @@ function HistoryRow({ item, onPress }: { item: DaySummary; onPress: () => void }
         <Text style={[styles.rowSecondary, { color: theme.textSecondary }]}>{secondary}</Text>
       </View>
       <View style={styles.rowRight}>
-        <Text style={[styles.rowTotal, { color: theme.primary }]}>₹{total}</Text>
+        <Text style={[styles.rowTotal, { color: theme.text }]}>₹{total}</Text>
         <Text style={[styles.rowCount, { color: theme.textTertiary }]}>
-          {item.count} {item.count === 1 ? "item" : "items"}
+          {item.count} {item.count === 1 ? "ITEM" : "ITEMS"}
         </Text>
       </View>
-      <Feather name="chevron-right" size={16} color={theme.textTertiary} style={styles.chevron} />
+      <Feather name="chevron-right" size={14} color={theme.textTertiary} style={styles.chevron} />
     </Pressable>
   );
 }
@@ -83,9 +86,7 @@ export default function HistoryScreen() {
     }
   }, [getHistoryDates]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -93,8 +94,8 @@ export default function HistoryScreen() {
         style={[
           styles.header,
           {
-            paddingTop: insets.top + 8,
-            backgroundColor: theme.surface,
+            paddingTop: insets.top + 10,
+            backgroundColor: theme.background,
             borderBottomColor: theme.border,
           },
         ]}
@@ -102,26 +103,26 @@ export default function HistoryScreen() {
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
-          style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.5 : 1 }]}
+          style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.4 : 1 }]}
         >
-          <Feather name="arrow-left" size={22} color={theme.text} />
+          <Feather name="arrow-left" size={20} color={theme.text} />
         </Pressable>
-        <Text style={[styles.headerTitle, { color: theme.text }]}>History</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>HISTORY</Text>
         <View style={styles.headerRight} />
       </View>
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator color={theme.primary} />
+          <ActivityIndicator color={theme.text} />
         </View>
       ) : days.length === 0 ? (
         <View style={styles.center}>
-          <View style={[styles.emptyIcon, { backgroundColor: theme.totalBg, borderColor: theme.totalBorder }]}>
-            <Feather name="calendar" size={32} color={theme.primary} />
+          <View style={[styles.emptyIcon, { borderColor: theme.border }]}>
+            <Feather name="calendar" size={28} color={theme.textTertiary} />
           </View>
-          <Text style={[styles.emptyTitle, { color: theme.text }]}>No history yet</Text>
+          <Text style={[styles.emptyTitle, { color: theme.text }]}>NO HISTORY YET</Text>
           <Text style={[styles.emptySubtitle, { color: theme.textSecondary }]}>
-            Past days will appear here
+            past days will appear here
           </Text>
         </View>
       ) : (
@@ -131,7 +132,9 @@ export default function HistoryScreen() {
           renderItem={({ item }) => (
             <HistoryRow
               item={item}
-              onPress={() => router.push({ pathname: "/history/[date]", params: { date: item.date } })}
+              onPress={() =>
+                router.push({ pathname: "/history/[date]", params: { date: item.date } })
+              }
             />
           )}
           showsVerticalScrollIndicator={false}
@@ -149,18 +152,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 16,
     paddingBottom: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 1,
   },
-  backBtn: {
-    width: 36,
-    alignItems: "flex-start",
-    justifyContent: "center",
-  },
+  backBtn: { width: 36, alignItems: "flex-start", justifyContent: "center" },
   headerTitle: {
     flex: 1,
     textAlign: "center",
-    fontSize: 17,
-    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    fontFamily: "SpaceMono_700Bold",
+    letterSpacing: 3,
   },
   headerRight: { width: 36 },
   center: {
@@ -171,21 +171,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
   emptyIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 64,
+    height: 64,
+    borderRadius: 4,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
   },
   emptyTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
+    fontSize: 12,
+    fontFamily: "SpaceMono_700Bold",
     textAlign: "center",
+    letterSpacing: 3,
   },
   emptySubtitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
   },
@@ -193,29 +194,32 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 17,
+    borderBottomWidth: 1,
   },
   rowLeft: { flex: 1 },
   rowPrimary: {
-    fontSize: 15,
-    fontFamily: "Inter_500Medium",
-    marginBottom: 3,
+    fontSize: 12,
+    fontFamily: "SpaceMono_700Bold",
+    letterSpacing: 2,
+    marginBottom: 4,
   },
   rowSecondary: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontSize: 10,
+    fontFamily: "SpaceMono_400Regular",
+    letterSpacing: 0.5,
   },
-  rowRight: { alignItems: "flex-end", marginRight: 8 },
+  rowRight: { alignItems: "flex-end", marginRight: 10 },
   rowTotal: {
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.3,
+    fontSize: 18,
+    fontFamily: "SpaceMono_700Bold",
+    letterSpacing: -0.5,
   },
   rowCount: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-    marginTop: 2,
+    fontSize: 9,
+    fontFamily: "SpaceMono_400Regular",
+    marginTop: 3,
+    letterSpacing: 1,
   },
-  chevron: { opacity: 0.5 },
+  chevron: { opacity: 0.4 },
 });

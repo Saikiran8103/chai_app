@@ -13,15 +13,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ExpenseItem, useHistoryDb } from "@/context/ExpenseContext";
 import { useTheme } from "@/hooks/useTheme";
 
-function formatDateHeading(dateStr: string): string {
+function formatDateHeading(dateStr: string): { line1: string; line2: string } {
   const [y, m, d] = dateStr.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString("en-IN", {
-    weekday: "long",
+  const weekday = date.toLocaleDateString("en-IN", { weekday: "long" }).toUpperCase();
+  const dayMonth = date.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
     year: "numeric",
-  });
+  }).toUpperCase();
+  return { line1: weekday, line2: dayMonth };
 }
 
 function ItemRow({ item }: { item: ExpenseItem }) {
@@ -37,7 +38,7 @@ function ItemRow({ item }: { item: ExpenseItem }) {
       <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
         {item.name}
       </Text>
-      <Text style={[styles.price, { color: theme.primary }]}>₹{price}</Text>
+      <Text style={[styles.price, { color: theme.text }]}>₹{price}</Text>
     </View>
   );
 }
@@ -61,12 +62,11 @@ export default function DayDetailScreen() {
     }
   }, [date, getExpensesByDate]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   const total = items.reduce((sum, item) => sum + item.price, 0);
   const totalStr = total % 1 === 0 ? total.toString() : total.toFixed(2);
+  const heading = date ? formatDateHeading(date) : { line1: "", line2: "" };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -74,8 +74,8 @@ export default function DayDetailScreen() {
         style={[
           styles.header,
           {
-            paddingTop: insets.top + 8,
-            backgroundColor: theme.surface,
+            paddingTop: insets.top + 10,
+            backgroundColor: theme.background,
             borderBottomColor: theme.border,
           },
         ]}
@@ -83,21 +83,20 @@ export default function DayDetailScreen() {
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
-          style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.5 : 1 }]}
+          style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.4 : 1 }]}
         >
-          <Feather name="arrow-left" size={22} color={theme.text} />
+          <Feather name="arrow-left" size={20} color={theme.text} />
         </Pressable>
         <View style={styles.titleBlock}>
-          <Text style={[styles.headerTitle, { color: theme.text }]}>
-            {date ? formatDateHeading(date) : ""}
-          </Text>
+          <Text style={[styles.headerLine1, { color: theme.text }]}>{heading.line1}</Text>
+          <Text style={[styles.headerLine2, { color: theme.textSecondary }]}>{heading.line2}</Text>
         </View>
         <View style={styles.headerRight} />
       </View>
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator color={theme.primary} />
+          <ActivityIndicator color={theme.text} />
         </View>
       ) : (
         <FlatList
@@ -109,7 +108,7 @@ export default function DayDetailScreen() {
           ListEmptyComponent={
             <View style={styles.center}>
               <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-                No items found for this day
+                no items for this day
               </Text>
             </View>
           }
@@ -118,13 +117,16 @@ export default function DayDetailScreen() {
               <View
                 style={[
                   styles.totalRow,
-                  { backgroundColor: theme.totalBg, borderColor: theme.totalBorder },
+                  { borderColor: theme.border },
                 ]}
               >
-                <Text style={[styles.totalLabel, { color: theme.textSecondary }]}>
-                  Total · {items.length} {items.length === 1 ? "item" : "items"}
-                </Text>
-                <Text style={[styles.totalAmount, { color: theme.primary }]}>
+                <View>
+                  <Text style={[styles.totalLabel, { color: theme.textSecondary }]}>TOTAL</Text>
+                  <Text style={[styles.totalCount, { color: theme.textTertiary }]}>
+                    {items.length} {items.length === 1 ? "item" : "items"}
+                  </Text>
+                </View>
+                <Text style={[styles.totalAmount, { color: theme.text }]}>
                   ₹{totalStr}
                 </Text>
               </View>
@@ -143,22 +145,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 16,
     paddingBottom: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 1,
   },
-  backBtn: {
-    width: 36,
-    alignItems: "flex-start",
-    justifyContent: "center",
+  backBtn: { width: 36, alignItems: "flex-start", justifyContent: "center" },
+  titleBlock: { flex: 1, alignItems: "center" },
+  headerLine1: {
+    fontSize: 12,
+    fontFamily: "SpaceMono_700Bold",
+    letterSpacing: 2,
   },
-  titleBlock: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 8,
-  },
-  headerTitle: {
-    fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-    textAlign: "center",
+  headerLine2: {
+    fontSize: 9,
+    fontFamily: "SpaceMono_400Regular",
+    letterSpacing: 1,
+    marginTop: 3,
   },
   headerRight: { width: 36 },
   center: {
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     padding: 40,
   },
   emptyText: {
-    fontSize: 15,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
   },
@@ -176,8 +176,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 15,
+    borderBottomWidth: 1,
   },
   name: {
     flex: 1,
@@ -187,8 +187,8 @@ const styles = StyleSheet.create({
   },
   price: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    minWidth: 56,
+    fontFamily: "SpaceMono_700Bold",
+    minWidth: 60,
     textAlign: "right",
   },
   totalRow: {
@@ -196,19 +196,26 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginHorizontal: 16,
-    marginTop: 12,
+    marginTop: 14,
     paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderRadius: 14,
+    paddingVertical: 16,
+    borderRadius: 4,
     borderWidth: 1,
   },
   totalLabel: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontSize: 9,
+    fontFamily: "SpaceMono_700Bold",
+    letterSpacing: 2,
+  },
+  totalCount: {
+    fontSize: 9,
+    fontFamily: "SpaceMono_400Regular",
+    letterSpacing: 1,
+    marginTop: 3,
   },
   totalAmount: {
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
+    fontSize: 26,
+    fontFamily: "SpaceMono_700Bold",
     letterSpacing: -0.5,
   },
 });

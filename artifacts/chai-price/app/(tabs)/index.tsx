@@ -43,8 +43,8 @@ export default function HomeScreen() {
           style={[
             styles.header,
             {
-              paddingTop: insets.top + 8,
-              backgroundColor: theme.surface,
+              paddingTop: insets.top + 10,
+              backgroundColor: theme.background,
               borderBottomColor: theme.border,
             },
           ]}
@@ -54,14 +54,14 @@ export default function HomeScreen() {
             hitSlop={12}
             style={({ pressed }) => [
               styles.menuBtn,
-              { opacity: pressed ? 0.5 : 1 },
+              { opacity: pressed ? 0.4 : 1 },
             ]}
           >
-            <Feather name="menu" size={22} color={theme.text} />
+            <Feather name="menu" size={20} color={theme.text} />
           </Pressable>
 
           <View style={styles.titleBlock}>
-            <Text style={[styles.appTitle, { color: theme.primary }]}>Chai Price</Text>
+            <Text style={[styles.appTitle, { color: theme.text }]}>CHAI PRICE</Text>
             <Text style={[styles.appSubtitle, { color: theme.textSecondary }]}>
               {getTodayLabel()}
             </Text>
@@ -102,53 +102,41 @@ function getTodayLabel(): string {
     weekday: "long",
     day: "numeric",
     month: "long",
-  });
+  }).toUpperCase();
 }
 
 const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-  },
+  flex: { flex: 1 },
+  container: { flex: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
   },
   menuBtn: {
     width: 36,
     alignItems: "flex-start",
     justifyContent: "center",
   },
-  menuPlaceholder: {
-    width: 36,
-  },
+  menuPlaceholder: { width: 36 },
   titleBlock: {
     flex: 1,
     alignItems: "center",
   },
   appTitle: {
-    fontSize: 22,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
+    fontSize: 18,
+    fontFamily: "SpaceMono_700Bold",
+    letterSpacing: 3,
   },
   appSubtitle: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-    marginTop: 2,
-    letterSpacing: 0.2,
+    fontSize: 9,
+    fontFamily: "SpaceMono_400Regular",
+    marginTop: 3,
+    letterSpacing: 1.5,
   },
-  list: {
-    flex: 1,
-  },
-  listContent: {
-    paddingTop: 4,
-  },
-  emptyContent: {
-    flex: 1,
-  },
+  list: { flex: 1 },
+  listContent: { paddingTop: 4 },
+  emptyContent: { flex: 1 },
 });

@@ -9,9 +9,7 @@ type Props = {
 
 export function TotalBar({ total, count }: Props) {
   const { theme } = useTheme();
-
-  const formatted =
-    total % 1 === 0 ? total.toString() : total.toFixed(2);
+  const formatted = total % 1 === 0 ? total.toString() : total.toFixed(2);
 
   return (
     <View
@@ -19,20 +17,20 @@ export function TotalBar({ total, count }: Props) {
         styles.container,
         {
           backgroundColor: theme.totalBg,
-          borderColor: theme.totalBorder,
+          borderColor: theme.border,
         },
       ]}
     >
       <Text style={[styles.label, { color: theme.textSecondary }]}>
-        Total Today
+        TOTAL TODAY
         {count > 0 ? (
           <Text style={[styles.count, { color: theme.textTertiary }]}>
-            {"  "}
+            {"  ·  "}
             {count} {count === 1 ? "item" : "items"}
           </Text>
         ) : null}
       </Text>
-      <Text style={[styles.amount, { color: theme.primary }]}>
+      <Text style={[styles.amount, { color: theme.text }]}>
         ₹{formatted}
       </Text>
     </View>
@@ -45,23 +43,25 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginHorizontal: 16,
-    marginVertical: 12,
+    marginVertical: 14,
     paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderRadius: 14,
+    paddingVertical: 16,
+    borderRadius: 4,
     borderWidth: 1,
   },
   label: {
-    fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontSize: 9,
+    fontFamily: "SpaceMono_400Regular",
+    letterSpacing: 1.5,
   },
   count: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontSize: 9,
+    fontFamily: "SpaceMono_400Regular",
+    letterSpacing: 1,
   },
   amount: {
-    fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontSize: 24,
+    fontFamily: "SpaceMono_700Bold",
     letterSpacing: -0.5,
   },
 });

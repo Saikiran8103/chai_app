@@ -10,16 +10,16 @@ export function EmptyState() {
       <View
         style={[
           styles.iconContainer,
-          { backgroundColor: theme.totalBg, borderColor: theme.totalBorder },
+          { borderColor: theme.border },
         ]}
       >
-        <Feather name="coffee" size={36} color={theme.primary} />
+        <Feather name="coffee" size={32} color={theme.textTertiary} />
       </View>
-      <Text style={[styles.title, { color: theme.text }]}>
-        No expenses yet
+      <Text style={[styles.title, { color: theme.text, fontFamily: "SpaceMono_700Bold" }]}>
+        NO EXPENSES YET
       </Text>
       <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        Add your first chai or snack below
+        add your first item below
       </Text>
     </View>
   );
@@ -34,24 +34,23 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 72,
+    height: 72,
+    borderRadius: 4,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 20,
   },
   title: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
-    marginBottom: 6,
+    fontSize: 13,
+    letterSpacing: 3,
+    marginBottom: 8,
     textAlign: "center",
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
-    lineHeight: 20,
   },
 });

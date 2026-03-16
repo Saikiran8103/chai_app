@@ -4,7 +4,6 @@ import React, { useRef, useState } from "react";
 import {
   Animated,
   Keyboard,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -19,7 +18,7 @@ type Props = {
 };
 
 export function AddItemBar({ onAdd }: Props) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const insets = useSafeAreaInsets();
 
   const [itemName, setItemName] = useState("");
@@ -41,19 +40,11 @@ export function AddItemBar({ onAdd }: Props) {
   };
 
   const pressIn = () => {
-    Animated.spring(scaleAnim, {
-      toValue: 0.92,
-      useNativeDriver: true,
-      speed: 30,
-    }).start();
+    Animated.spring(scaleAnim, { toValue: 0.9, useNativeDriver: true, speed: 30 }).start();
   };
 
   const pressOut = () => {
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-      speed: 30,
-    }).start();
+    Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true, speed: 30 }).start();
   };
 
   const handleAdd = () => {
@@ -61,19 +52,8 @@ export function AddItemBar({ onAdd }: Props) {
     const price = parseFloat(itemPrice.replace(",", "."));
     let hasError = false;
 
-    if (!name) {
-      setNameError(true);
-      hasError = true;
-    } else {
-      setNameError(false);
-    }
-
-    if (!itemPrice || isNaN(price) || price <= 0) {
-      setPriceError(true);
-      hasError = true;
-    } else {
-      setPriceError(false);
-    }
+    if (!name) { setNameError(true); hasError = true; } else setNameError(false);
+    if (!itemPrice || isNaN(price) || price <= 0) { setPriceError(true); hasError = true; } else setPriceError(false);
 
     if (hasError) {
       shake();
@@ -90,14 +70,17 @@ export function AddItemBar({ onAdd }: Props) {
     Keyboard.dismiss();
   };
 
+  const btnBg = isDark ? "#FFFFFF" : "#000000";
+  const btnIcon = isDark ? "#000000" : "#FFFFFF";
+
   return (
     <Animated.View
       style={[
         styles.container,
         {
-          backgroundColor: theme.surface,
+          backgroundColor: theme.background,
           borderTopColor: theme.border,
-          paddingBottom: Math.max(insets.bottom, 12),
+          paddingBottom: Math.max(insets.bottom, 14),
           transform: [{ translateX: shakeAnim }],
         },
       ]}
@@ -105,11 +88,8 @@ export function AddItemBar({ onAdd }: Props) {
       <View style={styles.inputRow}>
         <TextInput
           value={itemName}
-          onChangeText={(t) => {
-            setItemName(t);
-            if (t.trim()) setNameError(false);
-          }}
-          placeholder="Item name"
+          onChangeText={(t) => { setItemName(t); if (t.trim()) setNameError(false); }}
+          placeholder="item name"
           placeholderTextColor={theme.textTertiary}
           returnKeyType="next"
           onSubmitEditing={() => priceRef.current?.focus()}
@@ -121,20 +101,18 @@ export function AddItemBar({ onAdd }: Props) {
               color: theme.text,
               borderColor: nameError ? theme.destructive : "transparent",
               borderWidth: nameError ? 1.5 : 0,
+              fontFamily: "Inter_400Regular",
             },
           ]}
         />
         <TextInput
           ref={priceRef}
           value={itemPrice}
-          onChangeText={(t) => {
-            setItemPrice(t);
-            if (t) setPriceError(false);
-          }}
-          placeholder="₹ Price"
+          onChangeText={(t) => { setItemPrice(t); if (t) setPriceError(false); }}
+          placeholder="₹ price"
           placeholderTextColor={theme.textTertiary}
           keyboardType="decimal-pad"
-          returnKeyType={Platform.OS === "ios" ? "done" : "next"}
+          returnKeyType="done"
           onSubmitEditing={handleAdd}
           style={[
             styles.priceInput,
@@ -143,34 +121,26 @@ export function AddItemBar({ onAdd }: Props) {
               color: theme.text,
               borderColor: priceError ? theme.destructive : "transparent",
               borderWidth: priceError ? 1.5 : 0,
+              fontFamily: "SpaceMono_400Regular",
             },
           ]}
         />
-        <Pressable
-          onPress={handleAdd}
-          onPressIn={pressIn}
-          onPressOut={pressOut}
-        >
+        <Pressable onPress={handleAdd} onPressIn={pressIn} onPressOut={pressOut}>
           <Animated.View
             style={[
               styles.addButton,
-              {
-                backgroundColor: theme.primary,
-                transform: [{ scale: scaleAnim }],
-              },
+              { backgroundColor: btnBg, transform: [{ scale: scaleAnim }] },
             ]}
           >
-            <Feather name="plus" size={22} color="#fff" />
+            <Feather name="plus" size={22} color={btnIcon} />
           </Animated.View>
         </Pressable>
       </View>
       {(nameError || priceError) && (
-        <Text style={[styles.errorText, { color: theme.destructive }]}>
+        <Text style={[styles.errorText, { color: theme.destructive, fontFamily: "SpaceMono_400Regular" }]}>
           {nameError && priceError
-            ? "Please enter a name and price"
-            : nameError
-            ? "Please enter an item name"
-            : "Please enter a valid price"}
+            ? "enter name and price"
+            : nameError ? "enter item name" : "enter valid price"}
         </Text>
       )}
     </Animated.View>
@@ -179,8 +149,8 @@ export function AddItemBar({ onAdd }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 12,
+    borderTopWidth: 1,
+    paddingTop: 14,
     paddingHorizontal: 16,
   },
   inputRow: {
@@ -191,18 +161,16 @@ const styles = StyleSheet.create({
   nameInput: {
     flex: 1,
     height: 48,
-    borderRadius: 12,
+    borderRadius: 4,
     paddingHorizontal: 14,
-    fontSize: 15,
-    fontFamily: "Inter_400Regular",
+    fontSize: 14,
   },
   priceInput: {
-    width: 90,
+    width: 100,
     height: 48,
-    borderRadius: 12,
+    borderRadius: 4,
     paddingHorizontal: 12,
-    fontSize: 15,
-    fontFamily: "Inter_500Medium",
+    fontSize: 14,
   },
   addButton: {
     width: 48,
@@ -212,9 +180,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   errorText: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    marginTop: 6,
-    marginLeft: 4,
+    fontSize: 10,
+    letterSpacing: 0.5,
+    marginTop: 8,
+    marginLeft: 2,
   },
 });

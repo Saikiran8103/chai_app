@@ -1,54 +1,40 @@
-const primary = "#C8762F";
-const primaryDark = "#A85E22";
-const background = "#FAFAF8";
-const backgroundDark = "#0F0E0C";
-const surface = "#FFFFFF";
-const surfaceDark = "#1C1A17";
-const cardDark = "#252219";
-const border = "#EDE9E3";
-const borderDark = "#2E2B25";
-const textPrimary = "#1A1714";
-const textSecondary = "#7C7268";
-const textTertiary = "#B5AFA8";
-const destructive = "#E05252";
-
 export default {
   light: {
-    primary,
-    primaryDark,
-    background,
-    surface,
-    card: surface,
-    border,
-    text: textPrimary,
-    textSecondary,
-    textTertiary,
-    tint: primary,
-    tabIconDefault: textTertiary,
-    tabIconSelected: primary,
-    destructive,
-    inputBackground: "#F5F2ED",
+    primary: "#000000",
+    primaryDark: "#000000",
+    background: "#FFFFFF",
+    surface: "#FFFFFF",
+    card: "#F7F7F7",
+    border: "#E8E8E8",
+    text: "#000000",
+    textSecondary: "#555555",
+    textTertiary: "#AAAAAA",
+    tint: "#000000",
+    tabIconDefault: "#AAAAAA",
+    tabIconSelected: "#000000",
+    destructive: "#CC0000",
+    inputBackground: "#F0F0F0",
     shadow: "rgba(0,0,0,0.08)",
-    totalBg: "#FEF7ED",
-    totalBorder: "#F5E4C8",
+    totalBg: "#F5F5F5",
+    totalBorder: "#E0E0E0",
   },
   dark: {
-    primary,
-    primaryDark,
-    background: backgroundDark,
-    surface: surfaceDark,
-    card: cardDark,
-    border: borderDark,
-    text: "#F5F0E8",
-    textSecondary: "#9A9188",
-    textTertiary: "#5A554E",
-    tint: primary,
-    tabIconDefault: "#5A554E",
-    tabIconSelected: primary,
-    destructive,
-    inputBackground: "#1C1A17",
-    shadow: "rgba(0,0,0,0.4)",
-    totalBg: "#1E1A12",
-    totalBorder: "#3A2E1A",
+    primary: "#FFFFFF",
+    primaryDark: "#CCCCCC",
+    background: "#000000",
+    surface: "#0A0A0A",
+    card: "#111111",
+    border: "#1E1E1E",
+    text: "#FFFFFF",
+    textSecondary: "#888888",
+    textTertiary: "#444444",
+    tint: "#FFFFFF",
+    tabIconDefault: "#444444",
+    tabIconSelected: "#FFFFFF",
+    destructive: "#FF3B30",
+    inputBackground: "#111111",
+    shadow: "rgba(255,255,255,0.04)",
+    totalBg: "#0D0D0D",
+    totalBorder: "#1E1E1E",
   },
 };

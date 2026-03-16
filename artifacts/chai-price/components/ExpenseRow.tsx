@@ -39,11 +39,13 @@ export function ExpenseRow({ item, onDelete }: Props) {
         style={[styles.deleteAction, { backgroundColor: theme.destructive }]}
       >
         <Animated.View style={{ transform: [{ scale }] }}>
-          <Feather name="trash-2" size={20} color="#fff" />
+          <Feather name="trash-2" size={18} color="#fff" />
         </Animated.View>
       </Pressable>
     );
   };
+
+  const price = item.price % 1 === 0 ? item.price : item.price.toFixed(2);
 
   return (
     <Swipeable
@@ -70,18 +72,18 @@ export function ExpenseRow({ item, onDelete }: Props) {
           {item.name}
         </Text>
         <View style={styles.rightSide}>
-          <Text style={[styles.price, { color: theme.primary }]}>
-            ₹{item.price % 1 === 0 ? item.price : item.price.toFixed(2)}
+          <Text style={[styles.price, { color: theme.text }]}>
+            ₹{price}
           </Text>
           <Pressable
             onPress={() => onDelete(item.id)}
             hitSlop={12}
             style={({ pressed }) => [
               styles.trashBtn,
-              { opacity: pressed ? 0.5 : 1 },
+              { opacity: pressed ? 0.4 : 1 },
             ]}
           >
-            <Feather name="trash-2" size={16} color={theme.textTertiary} />
+            <Feather name="trash-2" size={15} color={theme.textTertiary} />
           </Pressable>
         </View>
       </View>
@@ -94,14 +96,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 15,
+    borderBottomWidth: 1,
   },
   name: {
     flex: 1,
     fontSize: 15,
     fontFamily: "Inter_400Regular",
     marginRight: 12,
+    letterSpacing: 0.1,
   },
   rightSide: {
     flexDirection: "row",
@@ -110,8 +113,8 @@ const styles = StyleSheet.create({
   },
   price: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    minWidth: 56,
+    fontFamily: "SpaceMono_700Bold",
+    minWidth: 60,
     textAlign: "right",
   },
   trashBtn: {
