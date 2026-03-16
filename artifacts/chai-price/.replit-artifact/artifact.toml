@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Chai Price"
+version = "1.0.0"
+id = "artifacts/chai-price"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+localPort = 25877
+name = "expo"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/chai-price run dev"
+
+[services.env]
+PORT = "25877"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/chai-price", "run", "build"]
+run = ["pnpm", "--filter", "@workspace/chai-price", "run", "serve"]
