@@ -39,8 +39,10 @@ export default function RootLayout() {
         <ExpenseProvider>
           <GestureHandlerRootView style={{ flex: 1 }}>
             <KeyboardProvider>
-              <Stack screenOptions={{ headerShown: false }}>
+              <Stack screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
                 <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="history" />
+                <Stack.Screen name="history/[date]" />
               </Stack>
             </KeyboardProvider>
           </GestureHandlerRootView>

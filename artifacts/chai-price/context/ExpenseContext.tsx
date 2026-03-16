@@ -15,6 +15,12 @@ export type ExpenseItem = {
   createdAt: number;
 };
 
+export type DaySummary = {
+  date: string;
+  total: number;
+  count: number;
+};
+
 type ExpenseContextType = {
   items: ExpenseItem[];
   total: number;
@@ -26,7 +32,7 @@ type ExpenseContextType = {
 const STORAGE_KEY = "chai_price_expenses";
 const DATE_KEY = "chai_price_date";
 
-function getTodayDate(): string {
+export function getTodayDate(): string {
   const d = new Date();
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -105,4 +111,19 @@ export function useExpenses() {
   const ctx = useContext(ExpenseContext);
   if (!ctx) throw new Error("useExpenses must be used within ExpenseProvider");
   return ctx;
+}
+
+export function useHistoryDb() {
+  const getHistoryDates = useCallback(async (): Promise<DaySummary[]> => {
+    return [];
+  }, []);
+
+  const getExpensesByDate = useCallback(
+    async (_date: string): Promise<ExpenseItem[]> => {
+      return [];
+    },
+    []
+  );
+
+  return { getHistoryDates, getExpensesByDate };
 }

@@ -19,6 +19,12 @@ export type ExpenseItem = {
   createdAt: number;
 };
 
+export type DaySummary = {
+  date: string;
+  total: number;
+  count: number;
+};
+
 type ExpenseContextType = {
   items: ExpenseItem[];
   total: number;
@@ -27,7 +33,7 @@ type ExpenseContextType = {
   isLoading: boolean;
 };
 
-function getTodayDate(): string {
+export function getTodayDate(): string {
   const d = new Date();
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -118,4 +124,34 @@ export function useExpenses() {
   const ctx = useContext(ExpenseContext);
   if (!ctx) throw new Error("useExpenses must be used within ExpenseProvider");
   return ctx;
+}
+
+export function useHistoryDb() {
+  const db = useSQLiteContext();
+
+  const getHistoryDates = useCallback(async (): Promise<DaySummary[]> => {
+    const today = getTodayDate();
+    return db.getAllAsync<DaySummary>(
+      `SELECT date,
+              SUM(price) as total,
+              COUNT(*)   as count
+       FROM expenses
+       WHERE date != ?
+       GROUP BY date
+       ORDER BY date DESC`,
+      [today]
+    );
+  }, [db]);
+
+  const getExpensesByDate = useCallback(
+    async (date: string): Promise<ExpenseItem[]> => {
+      return db.getAllAsync<ExpenseItem>(
+        "SELECT * FROM expenses WHERE date = ? ORDER BY createdAt ASC",
+        [date]
+      );
+    },
+    [db]
+  );
+
+  return { getHistoryDates, getExpensesByDate };
 }

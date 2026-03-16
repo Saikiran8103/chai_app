@@ -1,7 +1,9 @@
+import { Feather } from "@expo/vector-icons";
+import { router } from "expo-router";
 import React, { useRef } from "react";
 import {
-  Animated,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -47,10 +49,25 @@ export default function HomeScreen() {
             },
           ]}
         >
-          <Text style={[styles.appTitle, { color: theme.primary }]}>Chai Price</Text>
-          <Text style={[styles.appSubtitle, { color: theme.textSecondary }]}>
-            {getTodayLabel()}
-          </Text>
+          <Pressable
+            onPress={() => router.push("/history")}
+            hitSlop={12}
+            style={({ pressed }) => [
+              styles.menuBtn,
+              { opacity: pressed ? 0.5 : 1 },
+            ]}
+          >
+            <Feather name="menu" size={22} color={theme.text} />
+          </Pressable>
+
+          <View style={styles.titleBlock}>
+            <Text style={[styles.appTitle, { color: theme.primary }]}>Chai Price</Text>
+            <Text style={[styles.appSubtitle, { color: theme.textSecondary }]}>
+              {getTodayLabel()}
+            </Text>
+          </View>
+
+          <View style={styles.menuPlaceholder} />
         </View>
 
         <FlatList
@@ -96,18 +113,31 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
     paddingBottom: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  menuBtn: {
+    width: 36,
+    alignItems: "flex-start",
+    justifyContent: "center",
+  },
+  menuPlaceholder: {
+    width: 36,
+  },
+  titleBlock: {
+    flex: 1,
     alignItems: "center",
   },
   appTitle: {
-    fontSize: 26,
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
     letterSpacing: -0.5,
   },
   appSubtitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
     marginTop: 2,
     letterSpacing: 0.2,
