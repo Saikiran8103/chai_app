@@ -3,12 +3,13 @@ import { router } from "expo-router";
 import React, { useRef } from "react";
 import {
   FlatList,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AddItemBar } from "@/components/AddItemBar";
 import { EmptyState } from "@/components/EmptyState";
@@ -37,7 +38,7 @@ export default function HomeScreen() {
   const keyExtractor = (item: ExpenseItem) => String(item.id);
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior="padding" keyboardVerticalOffset={0}>
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <View style={[styles.container, { backgroundColor: theme.background }]}>
         <View
           style={[
