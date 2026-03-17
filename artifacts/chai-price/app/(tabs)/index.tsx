@@ -38,7 +38,10 @@ export default function HomeScreen() {
   const keyExtractor = (item: ExpenseItem) => String(item.id);
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView
+      style={[styles.flex, { backgroundColor: theme.background }]}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
       <View style={[styles.container, { backgroundColor: theme.background }]}>
         <View
           style={[
