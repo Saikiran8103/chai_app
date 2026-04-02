@@ -125,5 +125,14 @@ export function useHistoryDb() {
     []
   );
 
-  return { getHistoryDates, getExpensesByDate };
+  const addItemToDate = useCallback(
+    async (_name: string, _price: number, _date: string): Promise<ExpenseItem> => {
+      return { id: 0, name: _name, price: _price, date: _date, createdAt: Date.now() };
+    },
+    []
+  );
+
+  const deleteItemFromDate = useCallback(async (_id: number): Promise<void> => {}, []);
+
+  return { getHistoryDates, getExpensesByDate, addItemToDate, deleteItemFromDate };
 }

@@ -153,5 +153,30 @@ export function useHistoryDb() {
     [db]
   );
 
-  return { getHistoryDates, getExpensesByDate };
+  const addItemToDate = useCallback(
+    async (name: string, price: number, date: string): Promise<ExpenseItem> => {
+      const now = Date.now();
+      const result = await db.runAsync(
+        "INSERT INTO expenses (name, price, date, createdAt) VALUES (?, ?, ?, ?)",
+        [name.trim(), price, date, now]
+      );
+      return {
+        id: result.lastInsertRowId,
+        name: name.trim(),
+        price,
+        date,
+        createdAt: now,
+      };
+    },
+    [db]
+  );
+
+  const deleteItemFromDate = useCallback(
+    async (id: number): Promise<void> => {
+      await db.runAsync("DELETE FROM expenses WHERE id = ?", [id]);
+    },
+    [db]
+  );
+
+  return { getHistoryDates, getExpensesByDate, addItemToDate, deleteItemFromDate };
 }
