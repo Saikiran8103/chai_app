@@ -47,6 +47,7 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="history" />
               <Stack.Screen name="history/[date]" />
+              <Stack.Screen name="export" />
             </Stack>
           </GestureHandlerRootView>
         </ExpenseProvider>

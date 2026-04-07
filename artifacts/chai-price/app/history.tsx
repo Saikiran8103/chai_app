@@ -4,14 +4,23 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DaySummary, useHistoryDb } from "@/context/ExpenseContext";
+import { DaySummary, getTodayDate, useHistoryDb } from "@/context/ExpenseContext";
 import { useTheme } from "@/hooks/useTheme";
+
+let DateTimePickerAndroid: any = null;
+if (Platform.OS === "android") {
+  try {
+    DateTimePickerAndroid =
+      require("@react-native-community/datetimepicker").DateTimePickerAndroid;
+  } catch {}
+}
 
 function formatDateLabel(dateStr: string): { primary: string; secondary: string } {
   const [y, m, d] = dateStr.split("-").map(Number);
@@ -26,11 +35,13 @@ function formatDateLabel(dateStr: string): { primary: string; secondary: string 
     a.getDate() === b.getDate();
 
   const weekday = date.toLocaleDateString("en-IN", { weekday: "long" }).toUpperCase();
-  const dayMonth = date.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).toUpperCase();
+  const dayMonth = date
+    .toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+    .toUpperCase();
 
   if (isSameDay(date, yesterday)) {
     return { primary: "YESTERDAY", secondary: dayMonth };
@@ -56,7 +67,9 @@ function HistoryRow({ item, onPress }: { item: DaySummary; onPress: () => void }
     >
       <View style={styles.rowLeft}>
         <Text style={[styles.rowPrimary, { color: theme.text }]}>{primary}</Text>
-        <Text style={[styles.rowSecondary, { color: theme.textSecondary }]}>{secondary}</Text>
+        <Text style={[styles.rowSecondary, { color: theme.textSecondary }]}>
+          {secondary}
+        </Text>
       </View>
       <View style={styles.rowRight}>
         <Text style={[styles.rowTotal, { color: theme.text }]}>₹{total}</Text>
@@ -64,9 +77,21 @@ function HistoryRow({ item, onPress }: { item: DaySummary; onPress: () => void }
           {item.count} {item.count === 1 ? "ITEM" : "ITEMS"}
         </Text>
       </View>
-      <Feather name="chevron-right" size={14} color={theme.textTertiary} style={styles.chevron} />
+      <Feather
+        name="chevron-right"
+        size={14}
+        color={theme.textTertiary}
+        style={styles.chevron}
+      />
     </Pressable>
   );
+}
+
+function toDateString(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
 
 export default function HistoryScreen() {
@@ -86,7 +111,25 @@ export default function HistoryScreen() {
     }
   }, [getHistoryDates]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const openDatePicker = () => {
+    if (DateTimePickerAndroid) {
+      DateTimePickerAndroid.open({
+        value: new Date(),
+        maximumDate: new Date(),
+        mode: "date",
+        onChange: (_: any, selectedDate?: Date) => {
+          if (selectedDate) {
+            const dateStr = toDateString(selectedDate);
+            router.push({ pathname: "/history/[date]", params: { date: dateStr } });
+          }
+        },
+      });
+    }
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -103,12 +146,29 @@ export default function HistoryScreen() {
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
-          style={({ pressed }) => [styles.backBtn, { opacity: pressed ? 0.4 : 1 }]}
+          style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.4 : 1 }]}
         >
           <Feather name="arrow-left" size={20} color={theme.text} />
         </Pressable>
+
         <Text style={[styles.headerTitle, { color: theme.text }]}>HISTORY</Text>
-        <View style={styles.headerRight} />
+
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={openDatePicker}
+            hitSlop={12}
+            style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.4 : 1 }]}
+          >
+            <Feather name="calendar" size={19} color={theme.text} />
+          </Pressable>
+          <Pressable
+            onPress={() => router.push("/export")}
+            hitSlop={12}
+            style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.4 : 1 }]}
+          >
+            <Feather name="share" size={19} color={theme.text} />
+          </Pressable>
+        </View>
       </View>
 
       {loading ? (
@@ -154,7 +214,12 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     borderBottomWidth: 1,
   },
-  backBtn: { width: 36, alignItems: "flex-start", justifyContent: "center" },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   headerTitle: {
     flex: 1,
     textAlign: "center",
@@ -162,7 +227,11 @@ const styles = StyleSheet.create({
     fontFamily: "SpaceMono_700Bold",
     letterSpacing: 3,
   },
-  headerRight: { width: 36 },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
   center: {
     flex: 1,
     alignItems: "center",

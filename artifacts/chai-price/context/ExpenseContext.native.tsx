@@ -178,5 +178,15 @@ export function useHistoryDb() {
     [db]
   );
 
-  return { getHistoryDates, getExpensesByDate, addItemToDate, deleteItemFromDate };
+  const getExpensesByRange = useCallback(
+    async (startDate: string, endDate: string): Promise<ExpenseItem[]> => {
+      return db.getAllAsync<ExpenseItem>(
+        "SELECT * FROM expenses WHERE date >= ? AND date <= ? ORDER BY date ASC, createdAt ASC",
+        [startDate, endDate]
+      );
+    },
+    [db]
+  );
+
+  return { getHistoryDates, getExpensesByDate, addItemToDate, deleteItemFromDate, getExpensesByRange };
 }

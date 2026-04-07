@@ -57,6 +57,10 @@
   },
   "dependencies": {
     "@expo-google-fonts/space-mono": "^0.4.2",
-    "expo-sqlite": "~16.0.10"
+    "@react-native-community/datetimepicker": "^8.4.4",
+    "expo-file-system": "^19.0.21",
+    "expo-sharing": "^14.0.8",
+    "expo-sqlite": "~16.0.10",
+    "xlsx": "^0.18.5"
   }
 }
